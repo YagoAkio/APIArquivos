@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace ArquivosLibrary.Entidades
 {
-    internal class Cidade
+    public class Cidade
     {
         public int id {  get; set; }
         public string nome { get; set; }

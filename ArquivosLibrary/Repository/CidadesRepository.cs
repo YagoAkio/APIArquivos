@@ -3,7 +3,7 @@ using ArquivosLibrary.Entidades;
 
 namespace ArquivosLibrary.Repository
 {
-    internal class CidadesRepository
+    public class CidadesRepository
     {
         private readonly DbContext _context;
 
@@ -71,6 +71,7 @@ namespace ArquivosLibrary.Repository
                     cidade = new Cidade();
                     cidade.id = (int)dr["id"];
                     cidade.nome = dr["nome"].ToString();
+                    cidade.sigla = dr["sigla"].ToString();
                     cidade.ibge_municipio = (int)dr["ibge_municipio"];
                     cidade.latitude = (float)dr["latitude"];
                     cidade.longitude = (float)dr["longitude"];
@@ -112,6 +113,7 @@ namespace ArquivosLibrary.Repository
                     //atribui os valores da linha para a variavel entidade auxiliar
                     cidade.id = (int)dr["id"];
                     cidade.nome = dr["nome"].ToString();
+                    cidade.sigla = dr["sigla"].ToString();
                     cidade.ibge_municipio = (int)dr["ibge_municipio"];
                     cidade.latitude = (float)dr["latitude"];
                     cidade.longitude = (float)dr["longitude"];
@@ -129,6 +131,61 @@ namespace ArquivosLibrary.Repository
             }
         }
 
-        public async Tool<>
+        public async Task<IEnumerable<String>> ObterTodosEstadoAsync()
+        {
+            try
+            {
+                List<String> estados = new List<String>();
+                await using var con = await _context.GetConnectionAsync();
+                await using var cmd = con.CreateCommand();
+                cmd.CommandText = "selec distinct sigla from cidade";
+
+                await using var dr = await cmd.ExecuteReaderAsync();
+
+                if (await dr.ReadAsync())
+                {
+                    var estado = dr["sigla"].ToString();
+                    estados.Add(estado);
+                }
+
+                return estados;
+            }
+            catch (Exception ex)
+            {
+                throw;
+            }
+        }
+
+        public async Task<IEnumerable<Cidade>> BuscarCidadesPorEstadoAsync(String sigla)
+        {
+            try
+            {
+                List<Cidade> cidades = new List<Cidade>();
+
+                await using var con = await _context.GetConnectionAsync();
+                await using var cmd = con.CreateCommand();
+                cmd.CommandText = "select from cidade where sigla like" + sigla;
+
+                await using var dr = await cmd.ExecuteReaderAsync();
+
+                while(await dr.ReadAsync())
+                {
+                    var cidade = new Cidade();
+                    cidade.id = (int)dr["id"];
+                    cidade.nome = dr["nome"].ToString();
+                    cidade.sigla = dr["sigla"].ToString();
+                    cidade.ibge_municipio = (int)dr["ibge_municipio"];
+                    cidade.latitude = (float)dr["latitude"];
+                    cidade.longitude = (float)dr["longitude"];
+                    cidades.Add(cidade);
+                }
+
+                return cidades;
+            }
+            catch (Exception ex)
+            {
+                throw;
+            }
+        }
     }
 }

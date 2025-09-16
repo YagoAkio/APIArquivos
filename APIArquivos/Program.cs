@@ -44,6 +44,8 @@ Environment.SetEnvironmentVariable("STRING_CONEXAO", builder.Configuration["Stri
 
 builder.Services.AddScoped<AlunosRepository>();
 builder.Services.AddScoped<AlunosService>();
+builder.Services.AddScoped<CidadesService>();
+builder.Services.AddScoped<CidadesRepository>();
 
 DbContext dbContext = new DbContext();
 builder.Services.AddSingleton(dbContext);
