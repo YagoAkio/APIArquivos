@@ -38,7 +38,7 @@ namespace ArquivosLibrary.Repository
             {
                 await using var con = await _context.GetConnectionAsync();
                 await using var cmd = con.CreateCommand();
-                cmd.CommandText = "delete from Aluno where AlunoId = " + id;
+                cmd.CommandText = "delete from Aluno where id = " + id;
                 int qtdeLinhas = await cmd.ExecuteNonQueryAsync();
 
                 return true;
@@ -57,14 +57,14 @@ namespace ArquivosLibrary.Repository
 
                 await using var con = await _context.GetConnectionAsync();
                 await using var cmd = con.CreateCommand();
-                cmd.CommandText = "select * from Aluno where AlunoId = " + alunoId;
+                cmd.CommandText = "select * from Aluno where id = " + alunoId;
 
                 await using var dr = await cmd.ExecuteReaderAsync();
 
                 if (await dr.ReadAsync())
                 {
                     aluno = new Aluno();
-                    aluno.Id = (int)dr["AlunoId"];
+                    aluno.Id = (int)dr["id"];
                     aluno.Nome = dr["Nome"].ToString();
                     aluno.RA = dr["RA"].ToString();
                 }
@@ -92,7 +92,7 @@ namespace ArquivosLibrary.Repository
                 while (await dr.ReadAsync())
                 {
                     var aluno = new Aluno();
-                    aluno.Id = (int)dr["AlunoId"];
+                    aluno.Id = (int)dr["id"];
                     aluno.Nome = dr["Nome"].ToString();
                     aluno.RA = dr["RA"].ToString();
 
@@ -167,7 +167,61 @@ namespace ArquivosLibrary.Repository
             }
         }
 
+        public async Task<bool> AdicionarImagem(string caminhoArquivo, string RA)
+        {
+            try
+            {
+                // lê o arquivo em bytes
+                byte[] arquivoBytes = await File.ReadAllBytesAsync(caminhoArquivo);
 
-     
+                await using var con = await _context.GetConnectionAsync();
+                await using var cmd = con.CreateCommand();
+
+                cmd.CommandText = "INSERT INTO ImagemAluno(aluno_RA, arquivo) VALUES(@aluno_RA, @arquivo);";
+                cmd.Parameters.AddWithValue("@aluno_RA", RA);
+                cmd.Parameters.AddWithValue("@arquivo", arquivoBytes);
+
+                int qtdeLinhas = await cmd.ExecuteNonQueryAsync();
+                return qtdeLinhas > 0;
+            }
+            catch (Exception ex)
+            {
+                throw;
+            }
+        }
+
+        public async Task<List<string>> ObterImagensPorRAAsync(string RA)
+        {
+            try
+            {
+                var imagensBase64 = new List<string>();
+
+                await using var con = await _context.GetConnectionAsync();
+                await using var cmd = con.CreateCommand();
+
+                cmd.CommandText = "SELECT arquivo FROM ImagemAluno WHERE aluno_RA = @RA";
+                cmd.Parameters.AddWithValue("@RA", RA);
+
+                await using var dr = await cmd.ExecuteReaderAsync();
+
+                while (await dr.ReadAsync())
+                {
+                    // Pega os bytes da imagem
+                    byte[] bytesImagem = (byte[])dr["arquivo"];
+
+                    // Converte para Base64
+                    string base64String = Convert.ToBase64String(bytesImagem);
+
+                    imagensBase64.Add(base64String);
+                }
+
+                return imagensBase64;
+            }
+            catch (Exception ex)
+            {
+                throw;
+            }
+        }
+
     }
 }

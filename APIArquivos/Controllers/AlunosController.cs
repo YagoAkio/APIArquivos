@@ -128,5 +128,54 @@ namespace APIArquivos.Controllers
             }
         }
 
+        [HttpPost("upload/{RA}")]
+        [ProducesResponseType(typeof(int), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+        public async Task<IActionResult> AdicionarFotoAluno([FromForm] DTOs.Alunos.AlunoUploadRequest request, string RA)
+        {
+            try
+            {
+                if (request.File == null || request.File.Length == 0)
+                    return BadRequest("Nenhum arquivo foi enviado.");
+                using var memoryStream = new MemoryStream();
+                await request.File.CopyToAsync(memoryStream);
+                var result = await _alunosService.AdicionarFotoAlunoAsync(memoryStream.ToString(), RA);
+                return Ok(result);
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(ex.Message);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, $"Erro interno: {ex.Message}");
+            }
+        }
+
+        [HttpGet("download/{RA}")]
+        [ProducesResponseType(typeof(int), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+        public async Task<IActionResult> AdicionarFotoAluno(string RA)
+        {
+            try
+            {
+                var result = await _alunosService.ObterFotoAlunoAsync(RA);
+
+                if (result == null || result.Count == 0)
+                    return NotFound("Nenhuma imagem encontrada para este aluno.");
+
+                return Ok(result);
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(ex.Message);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, $"Erro interno: {ex.Message}");
+            }
+        }
     }
 }

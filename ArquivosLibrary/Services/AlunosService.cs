@@ -63,6 +63,18 @@ namespace ArquivosLibrary.Services
         }
 
 
+        public async Task<bool> AdicionarFotoAlunoAsync(string caminhoArquivo, string RA)
+        {
+            if (string.IsNullOrWhiteSpace(caminhoArquivo) || string.IsNullOrWhiteSpace(RA))
+                throw new ArgumentException("Caminho do arquivo e RA são obrigatórios.");
+            return await _alunosRepository.AdicionarImagem(caminhoArquivo, RA);
+        }
 
+        public async Task<List<string>> ObterFotoAlunoAsync(string RA)
+        {
+            return await _alunosRepository.ObterImagensPorRAAsync(RA);
+        }
     }
+
+    
 }

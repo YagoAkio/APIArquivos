@@ -18,7 +18,7 @@ namespace ArquivosLibrary.Repository
             {
                 await using var con = await _context.GetConnectionAsync();
                 await using var cmd = con.CreateCommand();
-                cmd.CommandText = "insert into cidade ( nome, sigla, ibge_municipio, latitude, longitude) values ( @nome, @sigla, @ibge_municipio, latitude, longitude)";
+                cmd.CommandText = "insert into cidade ( nome, sigla, ibge_municipio, latitude, longitude) values ( @nome, @sigla, @ibge_municipio, @latitude, @longitude)";
                 cmd.Parameters.AddWithValue("@nome", cidade.nome);
                 cmd.Parameters.AddWithValue("@sigla", cidade.sigla);
                 cmd.Parameters.AddWithValue("@ibge_municipio", cidade.ibge_municipio);
@@ -62,7 +62,7 @@ namespace ArquivosLibrary.Repository
                 Cidade? cidade = null;
                 await using var con = await _context.GetConnectionAsync();
                 await using var cmd = con.CreateCommand();
-                cmd.CommandText = "selec from cidade where id = " + id;
+                cmd.CommandText = "select * from cidade where id = " + id;
 
                 await using var dr = await cmd.ExecuteReaderAsync();
 
@@ -73,8 +73,8 @@ namespace ArquivosLibrary.Repository
                     cidade.nome = dr["nome"].ToString();
                     cidade.sigla = dr["sigla"].ToString();
                     cidade.ibge_municipio = (int)dr["ibge_municipio"];
-                    cidade.latitude = (float)dr["latitude"];
-                    cidade.longitude = (float)dr["longitude"];
+                    cidade.latitude = Convert.ToDouble(dr["latitude"]);
+                    cidade.longitude = Convert.ToDouble(dr["longitude"]);
                 }
 
                 return cidade;
@@ -99,7 +99,7 @@ namespace ArquivosLibrary.Repository
                 await using var cmd = con.CreateCommand();
                 
                 //cria o comand do BD
-                cmd.CommandText = "selec from cidade";
+                cmd.CommandText = "SELECT * FROM cidade";
 
                 //executa o coando no BD
                 await using var dr = await cmd.ExecuteReaderAsync();
@@ -115,9 +115,8 @@ namespace ArquivosLibrary.Repository
                     cidade.nome = dr["nome"].ToString();
                     cidade.sigla = dr["sigla"].ToString();
                     cidade.ibge_municipio = (int)dr["ibge_municipio"];
-                    cidade.latitude = (float)dr["latitude"];
-                    cidade.longitude = (float)dr["longitude"];
-
+                    cidade.latitude = Convert.ToDouble(dr["latitude"]);
+                    cidade.longitude = Convert.ToDouble(dr["longitude"]);
                     //Adicaciona a entidade para a lista 
                     cidades.Add(cidade);
                 }
@@ -138,11 +137,11 @@ namespace ArquivosLibrary.Repository
                 List<String> estados = new List<String>();
                 await using var con = await _context.GetConnectionAsync();
                 await using var cmd = con.CreateCommand();
-                cmd.CommandText = "selec distinct sigla from cidade";
+                cmd.CommandText = "select distinct sigla from cidade";
 
                 await using var dr = await cmd.ExecuteReaderAsync();
 
-                if (await dr.ReadAsync())
+                while (await dr.ReadAsync())
                 {
                     var estado = dr["sigla"].ToString();
                     estados.Add(estado);
@@ -164,7 +163,7 @@ namespace ArquivosLibrary.Repository
 
                 await using var con = await _context.GetConnectionAsync();
                 await using var cmd = con.CreateCommand();
-                cmd.CommandText = "select from cidade where sigla like" + sigla;
+                cmd.CommandText = "select * from cidade where sigla like '" + sigla + "'";
 
                 await using var dr = await cmd.ExecuteReaderAsync();
 
@@ -175,8 +174,8 @@ namespace ArquivosLibrary.Repository
                     cidade.nome = dr["nome"].ToString();
                     cidade.sigla = dr["sigla"].ToString();
                     cidade.ibge_municipio = (int)dr["ibge_municipio"];
-                    cidade.latitude = (float)dr["latitude"];
-                    cidade.longitude = (float)dr["longitude"];
+                    cidade.latitude = Convert.ToDouble(dr["latitude"]);
+                    cidade.longitude = Convert.ToDouble(dr["longitude"]);
                     cidades.Add(cidade);
                 }
 
